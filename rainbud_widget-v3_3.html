@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deszczówka (Rainbud) – Ironiczny towarzysz od deszczu i życia</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-grad: #111c34;
+      --card: rgba(17, 24, 39, 0.88);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.18);
+      --amber: #f59e0b;
+      --green: #10b981;
+      --indigo: #6366f1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-grad) 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 36px;
+      overflow-x: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    /* Animowany deszcz w tle */
+    #rainCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 960px;
+      cursor: default;
+      transition: max-width 0.3s ease;
+    }
+
+    body.widget-mode .app-wrapper {
+      max-width: 340px;
+    }
+
+    /* Górny pasek */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand h1 span { color: #38bdf8; font-weight: 600; font-size: 15px; margin-left: 4px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .view-toggle {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .view-toggle button.active {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    /* Główna powłoka */
+    .shell {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Pasek statystyk i trybu */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.7);
+    }
+
+    .badge.streak { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #fcd34d; }
+    .badge.irony { border-color: rgba(14, 165, 233, 0.45); background: rgba(14, 165, 233, 0.12); color: #7dd3fc; }
+
+    /* Wspólny styl pigułek przełączających (Tryb, Dźwięk, Przygody) */
+    .pill-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text);
+      padding: 6px 10px 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      max-width: 100%;
+    }
+
+    .pill-switch:hover {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(30, 41, 59, 1);
+    }
+
+    .pill-switch.full-width {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .pill-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding-left: 8px;
+      border-left: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .pill-icon {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 13px;
+      opacity: 0.45;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .pill-icon:hover { opacity: 0.85; }
+    .pill-icon.active {
+      opacity: 1;
+      background: rgba(14, 165, 233, 0.26);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.65);
+      transform: scale(1.06);
+    }
+
+    /* Główna siatka 2-kolumnowa */
+    .app-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .app-grid { grid-template-columns: 1fr; }
+    }
+
+    body.widget-mode .app-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Scena zwierzaka SVG + pionowy suwak głośności */
+    .pet-stage-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .pet-stage {
+      flex: 1;
+      background: linear-gradient(180deg, #0f172a 0%, #162238 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+
+
+    /* Pigułka wyboru zwierzaka przez ikonki */
+    .pet-picker-pill {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .pet-picker-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+      padding-left: 4px;
+    }
+    .pet-picker-icons {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+    .pet-picker-icons::-webkit-scrollbar { display: none; }
+    .pet-icon-btn {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      opacity: 0.5;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .pet-icon-btn:hover { opacity: 0.9; background: rgba(56, 189, 248, 0.14); }
+    .pet-icon-btn.active {
+      opacity: 1;
+      background: rgba(14, 165, 233, 0.28);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.75);
+      transform: scale(1.08);
+    }
+
+    .pet-glow {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+      transition: transform 0.08s ease-out, background 0.3s ease;
+    }
+
+    #petSvg {
+      width: 210px;
+      height: 172px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Tło / widok za oknem zmienia się płynnie */
+    #windowSky {
+      transition: fill 0.45s ease;
+    }
+
+    #petBodyGroup {
+      transform-origin: 110px 145px;
+      will-change: transform;
+    }
+
+    /* Pasek energii wklejony pod zwierzakiem (widoczny również w trybie widżetu) */
+    .stage-eq-wrap {
+      width: 100%;
+      margin-top: 6px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stage-eq-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .energy-bar-bg {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .energy-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #a855f7, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.06s linear;
+    }
+
+    /* Pionowy pasek głośności obok zwierzaka */
+    .v-volume-panel {
+      width: 44px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .v-volume-panel .v-vol-pct {
+      font-size: 10px;
+      font-weight: 700;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
+    .v-slider-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 110px;
+      position: relative;
+    }
+
+    .v-slider-wrap input[type="range"] {
+      -webkit-appearance: slider-vertical;
+      appearance: none;
+      width: 110px;
+      height: 6px;
+      background: rgba(51, 65, 85, 0.9);
+      border-radius: 999px;
+      transform: rotate(-90deg);
+      transform-origin: center;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .v-slider-wrap input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b1120;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+    }
+
+    .v-slider-wrap input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0b1120;
+      cursor: pointer;
+    }
+
+    @keyframes steamRise {
+      0% { transform: translateY(0); opacity: 0.7; }
+      100% { transform: translateY(-10px); opacity: 0; }
+    }
+
+    .steam-line { animation: steamRise 2.2s ease-in-out infinite; }
+    .steam-line:nth-child(2) { animation-delay: 0.7s; }
+
+    .dialogue-box {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    /* Panel audio - klawisze typowe dla odtwarzacza */
+    .audio-panel {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text);
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 1);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.play-main {
+      width: 48px;
+      height: 48px;
+      background: var(--accent);
+      border-color: #38bdf8;
+      color: #082f49;
+      font-size: 19px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+    }
+
+    .ctrl-btn.play-main:hover {
+      background: #38bdf8;
+    }
+
+    .ctrl-btn.play-main.playing {
+      background: #22c55e;
+      border-color: #4ade80;
+      color: #052e16;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.35);
+    }
+
+    .track-meta {
+      font-size: 11px;
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .track-meta .loop-tag {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Przygody życiowe (prawa kolumna) */
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .section-head h2 { font-size: 16px; font-weight: 700; }
+    .section-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .adventure-card {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .adv-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      color: #a5b4fc;
+    }
+
+    .adventure-card h3 { font-size: 17px; font-weight: 700; }
+    .adventure-card p { font-size: 13px; line-height: 1.5; color: #cbd5e1; }
+
+    .adv-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .adv-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .adv-btn.good {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .adv-btn.good:hover { background: rgba(16, 185, 129, 0.28); }
+
+    .adv-btn.bad {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+    .adv-btn.bad:hover { background: rgba(245, 158, 11, 0.24); }
+
+    /* Mini-gra pamięciowa */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .mem-tile {
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.75);
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.18s;
+      color: var(--text);
+    }
+
+    .mem-tile.lit {
+      background: rgba(14, 165, 233, 0.45);
+      border-color: #38bdf8;
+      transform: scale(1.04);
+    }
+
+    .share-btn {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .share-btn:hover { border-color: #38bdf8; }
+
+    /* Tryb ZEN / chowanie paneli po kliknięciu w tło */
+    body.zen-hidden .collapsible {
+      display: none !important;
+    }
+
+    /* Tryb widżetu */
+    body.widget-mode .hide-in-widget {
+      display: none !important;
+    }
+
+    body.widget-mode .shell {
+      padding: 12px;
+    }
+
+    .hint-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 12px;
+      opacity: 0.78;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e2e8f0;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 20;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="rainCanvas"></canvas>
+
+  <main class="app-wrapper" id="appShell">
+    <!-- Nagłówek -->
+    <header class="top-header collapsible">
+      <div class="brand">
+        <div class="brand-icon">💧</div>
+        <div>
+          <h1>Deszczówka<span>Rainbud</span></h1>
+          <p class="hide-in-widget">Twój ironiczny współlokator od deszczu i życia</p>
+        </div>
+      </div>
+      <div class="view-toggle">
+        <button id="fullViewBtn" class="active">Pełna aplikacja</button>
+        <button id="widgetViewBtn">Widżet (mały)</button>
+      </div>
+    </header>
+
+    <!-- Główna karta -->
+    <section class="shell">
+      <!-- Górny pasek statystyk i pigułki trybów -->
+      <div class="status-bar collapsible">
+        <div class="badges hide-in-widget">
+          <div class="badge streak">🔥 Seria: <span id="streakCount">4</span> dni</div>
+          <div class="badge irony">😏 Ironia: <span id="ironyPct">78</span>%</div>
+        </div>
+
+        <button class="pill-switch" id="moodPillBtn" title="Kliknij, aby przełączyć tryb nastroju">
+          <span class="pill-label">
+            <span id="moodCurrentIcon">☕</span>
+            <span id="moodCurrentText">Tryb: Chill / Deszcz</span>
+          </span>
+          <span class="pill-icons" id="moodIconsBar">
+            <span class="pill-icon active" data-mood="chill" title="Chill">☕</span>
+            <span class="pill-icon" data-mood="sarcasm" title="Sarkazm">🤨</span>
+            <span class="pill-icon" data-mood="proud" title="Duma z bólem">😎</span>
+            <span class="pill-icon" data-mood="sleepy" title="Drzemka">😴</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Dwukolumnowa siatka -->
+      <div class="app-grid">
+        <!-- LEWA KOLUMNA: Zwierzak + pionowy suwak + odtwarzacz -->
+        <div class="left-col">
+          <div class="pet-stage-row">
+            <div class="pet-stage" id="petStage" title="Kliknij zwierzaka, aby zmienić nastrój">
+              <div class="pet-glow" id="petGlow"></div>
+              <div class="pet-picker-pill" id="petPickerPill" title="Wybierz zwierzaka ikonką lub kliknij pasek, aby zmienić">
+                <span class="pet-picker-label" id="petPickerLabel">Kot</span>
+                <div class="pet-picker-icons" id="petIconsBar">
+                  <span class="pet-icon-btn active" data-pet="cat" title="Kotek">🐱</span>
+                  <span class="pet-icon-btn" data-pet="bear" title="Miś">🐻</span>
+                  <span class="pet-icon-btn" data-pet="corgi" title="Piesek Corgi">🐕</span>
+                  <span class="pet-icon-btn" data-pet="husky" title="Piesek Husky">🐺</span>
+                  <span class="pet-icon-btn" data-pet="pug" title="Piesek Mops">🐶</span>
+                  <span class="pet-icon-btn" data-pet="rabbit" title="Królik">🐰</span>
+                  <span class="pet-icon-btn" data-pet="monkey" title="Małpka">🐵</span>
+                  <span class="pet-icon-btn" data-pet="panda" title="Panda">🐼</span>
+                  <span class="pet-icon-btn" data-pet="fox" title="Lis">🦊</span>
+                </div>
+              </div>
+              <svg id="petSvg" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+                <!-- Okno nocne z dynamicznym widokiem reagującym na muzykę -->
+                <rect id="windowSky" x="26" y="18" width="168" height="96" rx="14" fill="#0b1528" stroke="#334155" stroke-width="4" />
+
+                <!-- Warstwa 1: Księżyc / gwiazdy (spokojna muzyka / deszcz) -->
+                <g id="sceneMoon">
+                  <circle cx="162" cy="40" r="10" fill="#fde047" />
+                  <circle cx="167" cy="37" r="9" fill="#0b1528" id="moonCutout" />
+                  <circle cx="52" cy="36" r="1.5" fill="#e2e8f0" opacity="0.8" />
+                  <circle cx="88" cy="28" r="1.2" fill="#e2e8f0" opacity="0.65" />
+                  <circle cx="128" cy="42" r="1.4" fill="#e2e8f0" opacity="0.7" />
+                </g>
+
+                <!-- Warstwa 2: Miasto / neonowy equalizer (rytm na żywo) -->
+                <g id="sceneCity" opacity="0">
+                  <rect x="34" y="76" width="14" height="36" fill="#1e293b" />
+                  <rect x="52" y="64" width="16" height="48" fill="#1e293b" />
+                  <rect x="74" y="80" width="12" height="32" fill="#1e293b" />
+                  <rect x="132" y="70" width="15" height="42" fill="#1e293b" />
+                  <rect x="152" y="60" width="18" height="52" fill="#1e293b" />
+                  <rect x="174" y="78" width="14" height="34" fill="#1e293b" />
+                  <!-- Świecące okna miasta -->
+                  <rect x="56" y="72" width="3" height="4" fill="#38bdf8" />
+                  <rect x="61" y="80" width="3" height="4" fill="#a855f7" />
+                  <rect x="157" y="68" width="3" height="4" fill="#f59e0b" />
+                  <rect x="163" y="76" width="3" height="4" fill="#38bdf8" />
+                </g>
+
+                <!-- Warstwa 3: Błysk / klubowy laser (mocny bit) -->
+                <g id="sceneParty" opacity="0">
+                  <polygon points="110,114 36,20 72,20" fill="rgba(56, 189, 248, 0.26)" />
+                  <polygon points="110,114 148,20 184,20" fill="rgba(168, 85, 247, 0.26)" />
+                  <polygon points="110,114 92,20 128,20" fill="rgba(245, 158, 11, 0.22)" />
+                </g>
+
+                <!-- Ramy okna -->
+                <line x1="110" y1="18" x2="110" y2="114" stroke="#334155" stroke-width="3" />
+                <line x1="26" y1="66" x2="194" y2="66" stroke="#334155" stroke-width="3" />
+
+                <!-- Krople w oknie -->
+                <g id="windowRain" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.55">
+                  <line x1="48" y1="30" x2="43" y2="44" />
+                  <line x1="72" y1="42" x2="67" y2="56" />
+                  <line x1="92" y1="28" x2="87" y2="42" />
+                  <line x1="132" y1="36" x2="127" y2="50" />
+                  <line x1="56" y1="78" x2="51" y2="92" />
+                  <line x1="145" y1="76" x2="140" y2="90" />
+                </g>
+
+                <!-- Parapet / łóżko -->
+                <rect x="14" y="128" width="192" height="36" rx="10" fill="#1e293b" />
+                <ellipse id="petShadow" cx="110" cy="144" rx="46" ry="8" fill="rgba(0,0,0,0.45)" />
+
+                <!-- Zwierzak SVG (podskakuje w rytm muzyki!) -->
+                <g id="petBodyGroup">
+                  <!-- Warianty zwierzaków -->
+                  <g id="pet-cat">
+                    <path d="M74 74 L63 44 L92 61 Z" fill="#94a3b8" />
+                    <path d="M146 74 L157 44 L128 61 Z" fill="#94a3b8" />
+                    <path d="M62 128 C62 66, 158 66, 158 128 C158 142, 144 146, 110 146 C76 146, 62 142, 62 128 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="3" />
+                    <ellipse cx="110" cy="122" rx="30" ry="20" fill="#f1f5f9" />
+                  </g>
+
+                  <g id="pet-bear" style="display:none;">
+                    <circle cx="72" cy="68" r="15" fill="#92400e" stroke="#78350f" stroke-width="2.5" />
+                    <circle cx="148" cy="68" r="15" fill="#92400e" stroke="#78350f" stroke-width="2.5" />
+                    <path d="M61 128 C61 64, 159 64, 159 128 C159 143, 144 146, 110 146 C76 146, 61 143, 61 128 Z" fill="#b45309" stroke="#78350f" stroke-width="3" />
+                    <ellipse cx="110" cy="113" rx="22" ry="15" fill="#fde68a" opacity="0.85" />
+                    <ellipse cx="110" cy="128" rx="27" ry="16" fill="#d97706" opacity="0.55" />
+                  </g>
+
+                  <g id="pet-corgi" style="display:none;">
+                    <path d="M72 78 L58 40 L94 64 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.5" />
+                    <path d="M148 78 L162 40 L126 64 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.5" />
+                    <path d="M62 128 C62 67, 158 67, 158 128 C158 142, 144 146, 110 146 C76 146, 62 142, 62 128 Z" fill="#fb923c" stroke="#c2410c" stroke-width="3" />
+                    <path d="M84 143 L92 104 L110 116 L128 104 L136 143 Z" fill="#fff7ed" />
+                  </g>
+
+                  <g id="pet-husky" style="display:none;">
+                    <path d="M74 76 L62 40 L95 62 Z" fill="#475569" stroke="#1e293b" stroke-width="2.5" />
+                    <path d="M146 76 L158 40 L125 62 Z" fill="#475569" stroke="#1e293b" stroke-width="2.5" />
+                    <path d="M62 128 C62 66, 158 66, 158 128 C158 142, 144 146, 110 146 C76 146, 62 142, 62 128 Z" fill="#64748b" stroke="#334155" stroke-width="3" />
+                    <path d="M74 126 Q110 88 146 126 Q142 144 110 144 Q78 144 74 126 Z" fill="#f8fafc" />
+                  </g>
+
+                  <g id="pet-pug" style="display:none;">
+                    <path d="M72 78 C64 88, 66 106, 78 104 Z" fill="#334155" />
+                    <path d="M148 78 C156 88, 154 106, 142 104 Z" fill="#334155" />
+                    <path d="M62 128 C62 68, 158 68, 158 128 C158 142, 144 146, 110 146 C76 146, 62 142, 62 128 Z" fill="#e2c799" stroke="#a18052" stroke-width="3" />
+                    <ellipse cx="110" cy="111" rx="22" ry="15" fill="#475569" opacity="0.88" />
+                  </g>
+
+                  <g id="pet-rabbit" style="display:none;">
+                    <ellipse cx="86" cy="44" rx="10" ry="30" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5" />
+                    <ellipse cx="134" cy="44" rx="10" ry="30" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5" />
+                    <ellipse cx="86" cy="46" rx="5" ry="20" fill="#fbcfe8" />
+                    <ellipse cx="134" cy="46" rx="5" ry="20" fill="#fbcfe8" />
+                    <path d="M64 129 C64 72, 156 72, 156 129 C156 143, 143 146, 110 146 C77 146, 64 143, 64 129 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="3" />
+                  </g>
+
+                  <g id="pet-monkey" style="display:none;">
+                    <circle cx="64" cy="104" r="14" fill="#78350f" />
+                    <circle cx="156" cy="104" r="14" fill="#78350f" />
+                    <circle cx="64" cy="104" r="8" fill="#fed7aa" />
+                    <circle cx="156" cy="104" r="8" fill="#fed7aa" />
+                    <path d="M64 128 C64 70, 156 70, 156 128 C156 142, 143 146, 110 146 C77 146, 64 142, 64 128 Z" fill="#78350f" stroke="#451a03" stroke-width="3" />
+                    <ellipse cx="110" cy="112" rx="33" ry="24" fill="#fed7aa" />
+                  </g>
+
+                  <g id="pet-panda" style="display:none;">
+                    <circle cx="72" cy="68" r="15" fill="#1e293b" />
+                    <circle cx="148" cy="68" r="15" fill="#1e293b" />
+                    <path d="M62 128 C62 67, 158 67, 158 128 C158 142, 144 146, 110 146 C76 146, 62 142, 62 128 Z" fill="#f8fafc" stroke="#334155" stroke-width="3" />
+                    <ellipse cx="90" cy="99" rx="13" ry="11" transform="rotate(-12 90 99)" fill="#1e293b" />
+                    <ellipse cx="130" cy="99" rx="13" ry="11" transform="rotate(12 130 99)" fill="#1e293b" />
+                  </g>
+
+                  <g id="pet-fox" style="display:none;">
+                    <path d="M72 78 L58 42 L96 63 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.5" />
+                    <path d="M148 78 L162 42 L124 63 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.5" />
+                    <path d="M62 128 C62 67, 158 67, 158 128 C158 142, 144 146, 110 146 C76 146, 62 142, 62 128 Z" fill="#f97316" stroke="#9a3412" stroke-width="3" />
+                    <path d="M68 124 L110 105 L152 124 C146 141, 130 145, 110 145 C90 145, 74 141, 68 124 Z" fill="#fff7ed" />
+                  </g>
+
+                  <!-- Różki na policzki -->
+                  <ellipse cx="82" cy="108" rx="7" ry="4" fill="#f472b6" opacity="0.45" />
+                  <ellipse cx="138" cy="108" rx="7" ry="4" fill="#f472b6" opacity="0.45" />
+
+                  <!-- Słuchawki -->
+                  <path d="M64 102 C64 56, 156 56, 156 102" fill="none" stroke="#0ea5e9" stroke-width="5" stroke-linecap="round" />
+                  <rect x="54" y="88" width="15" height="28" rx="7" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+                  <rect x="151" y="88" width="15" height="28" rx="7" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+
+                  <!-- Miny -->
+                  <g id="face-chill">
+                    <path d="M84 96 Q92 103 100 96" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
+                    <path d="M120 96 Q128 103 136 96" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
+                    <path d="M104 105 Q110 110 116 105" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                  </g>
+
+                  <g id="face-sarcasm" style="display:none;">
+                    <line x1="83" y1="90" x2="101" y2="93" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="92" cy="99" r="3.5" fill="#0f172a" />
+                    <path d="M120 92 Q128 84 136 92" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="128" cy="99" r="3.5" fill="#0f172a" />
+                    <path d="M103 109 Q111 106 117 109" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                  </g>
+
+                  <g id="face-proud" style="display:none;">
+                    <rect x="81" y="90" width="21" height="12" rx="3" fill="#0f172a" />
+                    <rect x="118" y="90" width="21" height="12" rx="3" fill="#0f172a" />
+                    <line x1="102" y1="95" x2="118" y2="95" stroke="#0f172a" stroke-width="3" />
+                    <path d="M102 108 Q110 115 118 106" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                  </g>
+
+                  <g id="face-sleepy" style="display:none;">
+                    <line x1="84" y1="98" x2="99" y2="98" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+                    <line x1="121" y1="98" x2="136" y2="98" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="110" cy="108" r="4" fill="#f59e0b" />
+                    <text x="148" y="68" fill="#7dd3fc" font-size="14" font-weight="700">zZ</text>
+                  </g>
+
+                  <!-- Kubek -->
+                  <rect x="144" y="122" width="18" height="18" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="2" />
+                  <path d="M162 126 C168 126, 168 136, 162 136" fill="none" stroke="#f59e0b" stroke-width="3" />
+                  <g stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" fill="none">
+                    <path class="steam-line" d="M150 118 Q147 112 150 107" />
+                    <path class="steam-line" d="M156 118 Q159 112 156 107" />
+                  </g>
+                </g>
+              </svg>
+
+              <!-- Linia muzyczna na żywo pod zwierzakiem (widoczna także w małym widżecie!) -->
+              <div class="stage-eq-wrap">
+                <div class="stage-eq-label">
+                  <span>Energia audio</span>
+                  <span id="energyLabel">Cisza</span>
+                </div>
+                <div class="energy-bar-bg">
+                  <div class="energy-bar-fill" id="energyBarFill"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pionowy suwak głośności obok zwierzaka -->
+            <div class="v-volume-panel collapsible" title="Głośność">
+              <span class="v-vol-pct" id="volPct">45%</span>
+              <div class="v-slider-wrap">
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.45" aria-label="Głośność" />
+              </div>
+              <span style="font-size:14px;">🔊</span>
+            </div>
+          </div>
+
+          <div class="dialogue-box" id="petDialogue">
+            „Znowu pada. Przynajmniej deszcz ma wymówkę, żeby się nie wysilać. Siadaj, posłuchamy razem.”
+          </div>
+
+          <!-- Panel audio: klawisze odtwarzacza -->
+          <div class="audio-panel collapsible">
+            <div class="player-controls">
+              <button class="ctrl-btn" id="prevTrackBtn" title="Poprzedni utwór" disabled>⏮</button>
+              <button class="ctrl-btn play-main" id="playBtn" title="Odtwórz / Zatrzymaj">▶</button>
+              <button class="ctrl-btn" id="nextTrackBtn" title="Następny utwór" disabled>⏭</button>
+              <button class="ctrl-btn" id="pickFileBtn" title="Wybierz plik MP3/OGG">📄</button>
+              <button class="ctrl-btn" id="pickFolderBtn" title="Wybierz katalog z muzyką">📁</button>
+            </div>
+
+            <!-- Pigułka profilu dźwięku -->
+            <button class="pill-switch full-width" id="soundPillBtn" title="Kliknij, aby przełączyć profil dźwięku">
+              <span class="pill-label">
+                <span id="soundCurrentIcon">🌧️</span>
+                <span id="soundCurrentText">Dźwięk: Lekki deszcz</span>
+              </span>
+              <span class="pill-icons" id="soundIconsBar">
+                <span class="pill-icon active" data-sound="rain" title="Lekki deszcz">🌧️</span>
+                <span class="pill-icon" data-sound="storm" title="Burza za oknem">⛈️</span>
+                <span class="pill-icon" data-sound="train" title="Nocny pociąg">🚆</span>
+                <span class="pill-icon" data-sound="custom" title="Własny plik / katalog MP3">📂</span>
+              </span>
+            </button>
+
+            <div class="track-meta" id="trackMeta" style="display:none;">
+              <span id="trackName">Brak pliku</span>
+              <span class="loop-tag">🔁 Pętla aktywna</span>
+            </div>
+
+            <input type="file" id="audioFileInput" accept=".mp3,.ogg,.wav,.m4a,audio/*" />
+            <input type="file" id="audioFolderInput" webkitdirectory directory multiple />
+          </div>
+        </div>
+
+        <!-- PRAWA KOLUMNA: Przygody życiowe -->
+        <div class="right-col hide-in-widget collapsible">
+          <div class="section-head">
+            <div>
+              <h2>Przygody życiowe (w każdym wieku)</h2>
+              <p>Zero poczucia winy. Tylko ironia.</p>
+            </div>
+            <!-- Pigułka przygód -->
+            <button class="pill-switch full-width" id="adventurePillBtn" title="Kliknij, aby przełączyć przygodę">
+              <span class="pill-label">
+                <span id="advCurrentIcon">📱</span>
+                <span id="advCurrentText">Przygoda: Sen i ekran</span>
+              </span>
+              <span class="pill-icons" id="advIconsBar">
+                <span class="pill-icon active" data-adv="sleep" title="Sen i ekran">📱</span>
+                <span class="pill-icon" data-adv="diet" title="Odchudzanie">🥪</span>
+                <span class="pill-icon" data-adv="memory" title="Pamięć">🧠</span>
+                <span class="pill-icon" data-adv="water" title="Woda i ruch">💧</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="adventure-card" id="adventureCard"></div>
+
+          <button class="share-btn" id="shareBtn">📋 Kopiuj ironiczną kartę (Stories / DM)</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="hint-footer">
+      Kliknij w puste tło, aby schować lub pokazać panele opcji (tryb zen / wyskakujące kontrolki w widżecie).
+    </p>
+  </main>
+
+  <div class="toast" id="toast">Skopiowano!</div>
+
+  <audio id="customAudioPlayer" loop crossorigin="anonymous"></audio>
+
+  <script>
+    const moods = [
+      {
+        id: 'chill',
+        icon: '☕',
+        label: 'Tryb: Chill / Deszcz',
+        glow: 'rgba(56, 189, 248, 0.25)',
+        line: '„Znowu pada. Przynajmniej deszcz ma wymówkę, żeby się nie wysilać. Siadaj, posłuchamy razem.”'
+      },
+      {
+        id: 'sarcasm',
+        icon: '🤨',
+        label: 'Tryb: Sarkazm',
+        glow: 'rgba(245, 158, 11, 0.26)',
+        line: '„O proszę, znowu otwierasz apkę zamiast iść spać. Szanuję konsekwencję w autodestrukcji.”'
+      },
+      {
+        id: 'proud',
+        icon: '😎',
+        label: 'Tryb: Duma z bólem',
+        glow: 'rgba(16, 185, 129, 0.28)',
+        line: '„No nieźle. Nie spodziewałem się po tobie aż takiej samokontroli. Zapisuję to w annałach.”'
+      },
+      {
+        id: 'sleepy',
+        icon: '😴',
+        label: 'Tryb: Drzemka',
+        glow: 'rgba(129, 140, 248, 0.25)',
+        line: '„Mój mózg właśnie przełączył się w tryb samolotowy. Polecam ten styl życia.”'
+      }
+    ];
+
+    const soundProfiles = [
+      { id: 'rain', icon: '🌧️', label: 'Dźwięk: Lekki deszcz' },
+      { id: 'storm', icon: '⛈️', label: 'Dźwięk: Burza za oknem' },
+      { id: 'train', icon: '🚆', label: 'Dźwięk: Nocny pociąg' },
+      { id: 'custom', icon: '📂', label: 'Dźwięk: Własny plik' }
+    ];
+
+    const adventures = [
+      {
+        id: 'sleep',
+        icon: '📱',
+        name: 'Sen i ekran',
+        tag: '23:45 • STREFA ZAGROŻENIA',
+        title: 'Próbujesz się wyspać po raz 4. w tym roku',
+        desc: 'Leżysz już 40 minut w ciemności. Twój mózg postanowił właśnie przypomnieć sobie niezręczną rozmowę z 2016 roku i odpalić telefon „tylko na 5 minut”.',
+        goodLabel: 'Odkładam telefon',
+        goodMood: 'proud',
+        goodLine: '„Szok i niedowierzanie. Odkładasz telefon przed 1:00 w nocy. Jestem wzruszony i trochę podejrzliwy.”',
+        badLabel: 'Jeszcze 1 rolka',
+        badMood: 'sarcasm',
+        badLine: '„Jasne, ta jedna rolka na pewno rozwiąże sens istnienia. Śpij dobrze za 3 godziny.”'
+      },
+      {
+        id: 'diet',
+        icon: '🥪',
+        name: 'Odchudzanie',
+        tag: '22:18 • KUCHENNY RAID',
+        title: 'Lodówka emituje sygnał alarmowy',
+        desc: 'Nie jesteś głodny. Jesteś po prostu znudzony i lekko obrażony na rzeczywistość. Światło w lodówce kusi jak neon w Las Vegas.',
+        goodLabel: 'Zamykam i piję wodę',
+        goodMood: 'proud',
+        goodLine: '„Woda zamiast serka o 22:00. Czy to już dojrzałość, czy po prostu nie ma nic słodkiego?”',
+        badLabel: 'Kanapka „taktyczna”',
+        badMood: 'sarcasm',
+        badLine: '„Taktyczna kanapka, bo przecież organizm nie liczy kalorii po ciemku. Genialna fizyka.”'
+      },
+      {
+        id: 'memory',
+        icon: '🧠',
+        name: 'Pamięć',
+        tag: 'TRENING MÓZGU • 4 KAFELKI',
+        title: 'Czy pamiętasz jeszcze, po co wszedłeś do pokoju?',
+        desc: 'Prosta rozgrzewka: kliknij „Start sekwencji”, zapamiętaj kolejność mrugnięć i powtórz ją bez podpowiedzi.',
+        isMemory: true
+      },
+      {
+        id: 'water',
+        icon: '💧',
+        name: 'Woda i ruch',
+        tag: 'PRZYPOMNIENIE • CIAŁO',
+        title: 'Twój kręgosłup przypomina znak zapytania',
+        desc: 'Od 2 godzin siedzisz w pozycji krewetki. Ostatnia wypita rzecz to kawa, a to się podobno nie liczy jako nawodnienie.',
+        goodLabel: 'Szklanka wody + prosty kark',
+        goodMood: 'chill',
+        goodLine: '„O proszę, ciało odzyskało pion. Jeszcze kilka takich gestów i zostaniesz funkcjonalnym ssakiem.”',
+        badLabel: 'Kręgosłup poczeka',
+        badMood: 'sarcasm',
+        badLine: '„Znakomita strategia. Kręgosłup na pewno wystawi ci za to 5 gwiazdek po 30-stce.”'
+      }
+    ];
+
+    let currentMoodIdx = 0;
+    let currentSoundIdx = 0;
+    let currentAdvIdx = 0;
+    let streak = 4;
+    let irony = 78;
+    let isPlaying = false;
+    let playlist = [];
+    let currentTrackIdx = -1;
+    let lastAutoMoodTime = 0;
+
+    let audioCtx = null;
+    let masterGain = null;
+    let noiseSource = null;
+    let noiseFilter = null;
+    let customMediaSource = null;
+    let analyser = null;
+    let freqData = null;
+    let rafEnergyId = null;
+
+    const petGlow = document.getElementById('petGlow');
+    const petBodyGroup = document.getElementById('petBodyGroup');
+    const petShadow = document.getElementById('petShadow');
+    const windowSky = document.getElementById('windowSky');
+    const moonCutout = document.getElementById('moonCutout');
+    const sceneMoon = document.getElementById('sceneMoon');
+    const sceneCity = document.getElementById('sceneCity');
+    const sceneParty = document.getElementById('sceneParty');
+    const petDialogue = document.getElementById('petDialogue');
+    const moodPillBtn = document.getElementById('moodPillBtn');
+    const moodCurrentIcon = document.getElementById('moodCurrentIcon');
+    const moodCurrentText = document.getElementById('moodCurrentText');
+    const soundPillBtn = document.getElementById('soundPillBtn');
+    const soundCurrentIcon = document.getElementById('soundCurrentIcon');
+    const soundCurrentText = document.getElementById('soundCurrentText');
+    const adventurePillBtn = document.getElementById('adventurePillBtn');
+    const advCurrentIcon = document.getElementById('advCurrentIcon');
+    const advCurrentText = document.getElementById('advCurrentText');
+    const adventureCard = document.getElementById('adventureCard');
+    const streakCount = document.getElementById('streakCount');
+    const ironyPct = document.getElementById('ironyPct');
+    const playBtn = document.getElementById('playBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volPct = document.getElementById('volPct');
+    const audioFileInput = document.getElementById('audioFileInput');
+    const audioFolderInput = document.getElementById('audioFolderInput');
+    const customAudioPlayer = document.getElementById('customAudioPlayer');
+    const trackMeta = document.getElementById('trackMeta');
+    const trackName = document.getElementById('trackName');
+    const prevTrackBtn = document.getElementById('prevTrackBtn');
+    const nextTrackBtn = document.getElementById('nextTrackBtn');
+    const energyBarFill = document.getElementById('energyBarFill');
+    const energyLabel = document.getElementById('energyLabel');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2100);
+    }
+
+
+    const pets = [
+      { id: 'cat', label: 'Kot' },
+      { id: 'bear', label: 'Miś' },
+      { id: 'corgi', label: 'Corgi' },
+      { id: 'husky', label: 'Husky' },
+      { id: 'pug', label: 'Mops' },
+      { id: 'rabbit', label: 'Królik' },
+      { id: 'monkey', label: 'Małpka' },
+      { id: 'panda', label: 'Panda' },
+      { id: 'fox', label: 'Lis' }
+    ];
+    let currentPetIdx = 0;
+    const petPickerPill = document.getElementById('petPickerPill');
+    const petPickerLabel = document.getElementById('petPickerLabel');
+
+    function setPet(petId) {
+      const idx = pets.findIndex(p => p.id === petId);
+      if (idx === -1) return;
+      currentPetIdx = idx;
+      const p = pets[idx];
+      petPickerLabel.textContent = p.label;
+      pets.forEach(item => {
+        const g = document.getElementById('pet-' + item.id);
+        if (g) g.style.display = item.id === p.id ? 'inline' : 'none';
+      });
+      document.querySelectorAll('#petIconsBar .pet-icon-btn').forEach(el => {
+        el.classList.toggle('active', el.dataset.pet === p.id);
+      });
+    }
+
+    petPickerPill.addEventListener('click', e => {
+      e.stopPropagation();
+      const iconTarget = e.target.closest('.pet-icon-btn');
+      if (iconTarget) {
+        setPet(iconTarget.dataset.pet);
+      } else {
+        setPet(pets[(currentPetIdx + 1) % pets.length].id);
+      }
+    });
+
+    function setMood(moodId, customText = null) {
+      const idx = moods.findIndex(m => m.id === moodId);
+      if (idx === -1) return;
+      currentMoodIdx = idx;
+      const m = moods[idx];
+
+      moodCurrentIcon.textContent = m.icon;
+      moodCurrentText.textContent = m.label;
+      petGlow.style.background = `radial-gradient(circle, ${m.glow} 0%, transparent 70%)`;
+
+      document.querySelectorAll('#moodIconsBar .pill-icon').forEach(el => {
+        el.classList.toggle('active', el.dataset.mood === m.id);
+      });
+
+      moods.forEach(item => {
+        const g = document.getElementById('face-' + item.id);
+        if (g) g.style.display = item.id === m.id ? 'inline' : 'none';
+      });
+
+      petDialogue.textContent = customText || m.line;
+    }
+
+    moodPillBtn.addEventListener('click', e => {
+      const iconTarget = e.target.closest('.pill-icon');
+      if (iconTarget) {
+        setMood(iconTarget.dataset.mood);
+      } else {
+        setMood(moods[(currentMoodIdx + 1) % moods.length].id);
+      }
+    });
+
+    document.getElementById('petStage').addEventListener('click', () => {
+      setMood(moods[(currentMoodIdx + 1) % moods.length].id);
+    });
+
+    volumeSlider.addEventListener('click', e => e.stopPropagation());
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = parseFloat(volumeSlider.value);
+
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function connectCustomAudioNode() {
+      ensureAudioCtx();
+      if (!customMediaSource) {
+        customMediaSource = audioCtx.createMediaElementSource(customAudioPlayer);
+        customMediaSource.connect(masterGain);
+      }
+    }
+
+    function stopNoise() {
+      if (noiseSource) {
+        try { noiseSource.stop(); } catch (_) {}
+        noiseSource.disconnect();
+        noiseSource = null;
+      }
+    }
+
+    function startNoise(profileId) {
+      ensureAudioCtx();
+      stopNoise();
+
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        output[i] = (lastOut + 0.03 * white) / 1.03;
+        lastOut = output[i];
+        output[i] *= 2.5;
+      }
+
+      noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = noiseBuffer;
+      noiseSource.loop = true;
+
+      noiseFilter = audioCtx.createBiquadFilter();
+      if (profileId === 'rain') {
+        noiseFilter.type = 'lowpass';
+        noiseFilter.frequency.value = 1100;
+      } else if (profileId === 'storm') {
+        noiseFilter.type = 'lowpass';
+        noiseFilter.frequency.value = 460;
+      } else {
+        noiseFilter.type = 'bandpass';
+        noiseFilter.frequency.value = 320;
+        noiseFilter.Q.value = 0.8;
+      }
+
+      noiseSource.connect(noiseFilter);
+      noiseFilter.connect(masterGain);
+      noiseSource.start(0);
+    }
+
+    function setWindowScene(skyHex, moonOp, cityOp, partyOp) {
+      windowSky.setAttribute('fill', skyHex);
+      moonCutout.setAttribute('fill', skyHex);
+      sceneMoon.setAttribute('opacity', moonOp);
+      sceneCity.setAttribute('opacity', cityOp);
+      sceneParty.setAttribute('opacity', partyOp);
+    }
+
+    function startEnergyLoop() {
+      if (rafEnergyId) return;
+      function tick() {
+        rafEnergyId = requestAnimationFrame(tick);
+        if (!analyser || !isPlaying) {
+          energyBarFill.style.width = '0%';
+          energyLabel.textContent = 'Cisza';
+          const idleY = Math.sin(Date.now() * 0.002) * 3;
+          petBodyGroup.setAttribute('transform', `translate(0, ${idleY.toFixed(2)})`);
+          petShadow.setAttribute('rx', '46');
+          petGlow.style.transform = 'scale(1)';
+          setWindowScene('#0b1528', 1, 0, 0);
+          return;
+        }
+
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        let bass = 0;
+        for (let i = 0; i < freqData.length; i++) {
+          sum += freqData[i];
+          if (i < 12) bass += freqData[i];
+        }
+        const avg = sum / freqData.length;
+        const bassAvg = bass / 12;
+        const pct = Math.min(100, Math.round((avg / 140) * 100));
+        energyBarFill.style.width = pct + '%';
+
+        // Zwierzak realnie PODSKAKUJE w rytm basu i linii muzycznej!
+        const bouncePx = Math.min(22, (bassAvg / 255) * 26);
+        const stretchY = 1 + (bassAvg / 255) * 0.08;
+        const squashX = 1 - (bassAvg / 255) * 0.04;
+        petBodyGroup.setAttribute(
+          'transform',
+          `translate(0, ${(-bouncePx).toFixed(2)}) scale(${squashX.toFixed(3)}, ${stretchY.toFixed(3)})`
+        );
+        petShadow.setAttribute('rx', Math.max(30, 46 - bouncePx * 0.7).toFixed(1));
+        petGlow.style.transform = `scale(${(1 + (bassAvg / 255) * 0.35).toFixed(3)})`;
+
+        if (soundProfiles[currentSoundIdx].id === 'custom') {
+          if (pct > 60) {
+            energyLabel.textContent = 'Mocny bit 🔥';
+            setWindowScene('#24123a', 0.2, 0.9, Math.min(1, (pct - 55) / 35).toFixed(2));
+            if (Date.now() - lastAutoMoodTime > 5500) {
+              lastAutoMoodTime = Date.now();
+              setMood('proud', '„Oho, bas wjechał! Zaczynam podejrzewać, że z tego nie będzie drzemki.”');
+            }
+          } else if (pct > 28) {
+            energyLabel.textContent = 'Rytm na żywo 🎵';
+            setWindowScene('#10233f', 0.7, Math.min(1, pct / 55).toFixed(2), 0);
+          } else {
+            energyLabel.textContent = 'Spokojny klimat 🌧️';
+            setWindowScene('#0b1528', 1, 0, 0);
+          }
+        } else {
+          energyLabel.textContent = 'Szum relaksacyjny';
+          setWindowScene('#0b1528', 1, 0, 0);
+        }
+      }
+      tick();
+    }
+
+    function updatePlayBtn() {
+      playBtn.classList.toggle('playing', isPlaying);
+      playBtn.textContent = isPlaying ? '⏸' : '▶';
+    }
+
+    function applySoundProfile(profileId) {
+      const idx = soundProfiles.findIndex(p => p.id === profileId);
+      if (idx === -1) return;
+      currentSoundIdx = idx;
+      const p = soundProfiles[idx];
+
+      soundCurrentIcon.textContent = p.icon;
+      soundCurrentText.textContent = p.label;
+      document.querySelectorAll('#soundIconsBar .pill-icon').forEach(el => {
+        el.classList.toggle('active', el.dataset.sound === p.id);
+      });
+
+      if (isPlaying) {
+        if (p.id === 'custom') {
+          stopNoise();
+          if (playlist.length > 0) {
+            connectCustomAudioNode();
+            customAudioPlayer.loop = playlist.length === 1;
+            customAudioPlayer.play().catch(() => {});
+          }
+        } else {
+          customAudioPlayer.pause();
+          startNoise(p.id);
+        }
+      }
+      updatePlayBtn();
+    }
+
+    function loadTrack(index) {
+      if (!playlist.length) return;
+      currentTrackIdx = (index + playlist.length) % playlist.length;
+      const item = playlist[currentTrackIdx];
+      customAudioPlayer.src = item.url;
+      customAudioPlayer.loop = playlist.length === 1;
+      trackMeta.style.display = 'flex';
+      trackName.textContent = `${currentTrackIdx + 1}/${playlist.length}: ${item.name}`;
+      prevTrackBtn.disabled = playlist.length <= 1;
+      nextTrackBtn.disabled = playlist.length <= 1;
+
+      applySoundProfile('custom');
+      isPlaying = true;
+      connectCustomAudioNode();
+      customAudioPlayer.play().catch(() => {});
+      updatePlayBtn();
+      startEnergyLoop();
+    }
+
+    customAudioPlayer.addEventListener('ended', () => {
+      if (playlist.length > 1) {
+        loadTrack(currentTrackIdx + 1);
+      }
+    });
+
+    function handleFilesSelected(files) {
+      const audioFiles = Array.from(files).filter(f =>
+        /\.(mp3|ogg|wav|m4a|flac|aac)$/i.test(f.name) || (f.type && f.type.startsWith('audio/'))
+      );
+      if (!audioFiles.length) {
+        showToast('Nie znaleziono plików audio w tym wyborze.');
+        return;
+      }
+      playlist = audioFiles.map(f => ({ name: f.name, url: URL.createObjectURL(f) }));
+      loadTrack(0);
+      showToast(`Załadowano ${playlist.length} utwór(y) w pętli.`);
+    }
+
+    document.getElementById('pickFileBtn').addEventListener('click', () => audioFileInput.click());
+    document.getElementById('pickFolderBtn').addEventListener('click', () => audioFolderInput.click());
+    audioFileInput.addEventListener('change', e => handleFilesSelected(e.target.files));
+    audioFolderInput.addEventListener('change', e => handleFilesSelected(e.target.files));
+    prevTrackBtn.addEventListener('click', () => loadTrack(currentTrackIdx - 1));
+    nextTrackBtn.addEventListener('click', () => loadTrack(currentTrackIdx + 1));
+
+    soundPillBtn.addEventListener('click', e => {
+      const iconTarget = e.target.closest('.pill-icon');
+      const targetId = iconTarget ? iconTarget.dataset.sound : soundProfiles[(currentSoundIdx + 1) % soundProfiles.length].id;
+      if (targetId === 'custom' && playlist.length === 0) {
+        audioFileInput.click();
+        return;
+      }
+      applySoundProfile(targetId);
+    });
+
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      const p = soundProfiles[currentSoundIdx];
+      if (isPlaying) {
+        if (p.id === 'custom') {
+          if (playlist.length === 0) {
+            isPlaying = false;
+            audioFileInput.click();
+            return;
+          }
+          stopNoise();
+          connectCustomAudioNode();
+          customAudioPlayer.play().catch(() => {});
+        } else {
+          customAudioPlayer.pause();
+          startNoise(p.id);
+        }
+        startEnergyLoop();
+      } else {
+        stopNoise();
+        customAudioPlayer.pause();
+      }
+      updatePlayBtn();
+    });
+
+    volumeSlider.addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      volPct.textContent = Math.round(v * 100) + '%';
+      if (masterGain) masterGain.gain.value = v;
+      customAudioPlayer.volume = 1;
+    });
+
+    // ---------- PRZYGODY ----------
+    let memSequence = [];
+    let memUser = [];
+
+    function renderAdventure(advId) {
+      const idx = adventures.findIndex(a => a.id === advId);
+      if (idx === -1) return;
+      currentAdvIdx = idx;
+      const a = adventures[idx];
+
+      advCurrentIcon.textContent = a.icon;
+      advCurrentText.textContent = `Przygoda: ${a.name}`;
+      document.querySelectorAll('#advIconsBar .pill-icon').forEach(el => {
+        el.classList.toggle('active', el.dataset.adv === a.id);
+      });
+
+      if (a.isMemory) {
+        adventureCard.innerHTML = `
+          <span class="adv-tag">${a.tag}</span>
+          <h3>${a.title}</h3>
+          <p>${a.desc}</p>
+          <div class="memory-grid">
+            <button class="mem-tile" data-idx="0">🌙</button>
+            <button class="mem-tile" data-idx="1">☁️</button>
+            <button class="mem-tile" data-idx="2">☕</button>
+            <button class="mem-tile" data-idx="3">💧</button>
+          </div>
+          <div class="adv-actions">
+            <button class="adv-btn good" id="startMemBtn">Start sekwencji</button>
+          </div>
+        `;
+        setupMemoryGame();
+        return;
+      }
+
+      adventureCard.innerHTML = `
+        <span class="adv-tag">${a.tag}</span>
+        <h3>${a.title}</h3>
+        <p>${a.desc}</p>
+        <div class="adv-actions">
+          <button class="adv-btn good" id="advGoodBtn">${a.goodLabel}</button>
+          <button class="adv-btn bad" id="advBadBtn">${a.badLabel}</button>
+        </div>
+      `;
+
+      document.getElementById('advGoodBtn').addEventListener('click', () => {
+        streak += 1;
+        irony = Math.max(40, irony - 3);
+        streakCount.textContent = streak;
+        ironyPct.textContent = irony;
+        setMood(a.goodMood, a.goodLine);
+        showToast('+1 dzień serii! Zwierzak jest w szoku.');
+      });
+
+      document.getElementById('advBadBtn').addEventListener('click', () => {
+        irony = Math.min(100, irony + 6);
+        ironyPct.textContent = irony;
+        setMood(a.badMood, a.badLine);
+        showToast('Poziom ironii wzrósł.');
+      });
+    }
+
+    function setupMemoryGame() {
+      const tiles = Array.from(adventureCard.querySelectorAll('.mem-tile'));
+      const startBtn = document.getElementById('startMemBtn');
+
+      function flash(idx) {
+        return new Promise(res => {
+          tiles[idx].classList.add('lit');
+          setTimeout(() => {
+            tiles[idx].classList.remove('lit');
+            setTimeout(res, 180);
+          }, 360);
+        });
+      }
+
+      startBtn.addEventListener('click', async () => {
+        memSequence = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
+        memUser = [];
+        startBtn.disabled = true;
+        for (const i of memSequence) await flash(i);
+        startBtn.disabled = false;
+        setMood('chill', '„Twoja kolej. Nie klikaj losowo jak z warunkami regulaminu.”');
+      });
+
+      tiles.forEach(tile => {
+        tile.addEventListener('click', () => {
+          if (!memSequence.length) return;
+          const idx = Number(tile.dataset.idx);
+          flash(idx);
+          memUser.push(idx);
+          const pos = memUser.length - 1;
+          if (memUser[pos] !== memSequence[pos]) {
+            memSequence = [];
+            irony = Math.min(100, irony + 5);
+            ironyPct.textContent = irony;
+            setMood('sarcasm', '„Brawo, pamięć złotej rybki potwierdzona. Spróbuj jeszcze raz.”');
+            return;
+          }
+          if (memUser.length === memSequence.length) {
+            memSequence = [];
+            streak += 1;
+            streakCount.textContent = streak;
+            setMood('proud', '„Wszystkie 4 dobrze! Mózg jeszcze oddycha. Szacunek.”');
+            showToast('Sekwencja zaliczona!');
+          }
+        });
+      });
+    }
+
+    adventurePillBtn.addEventListener('click', e => {
+      const iconTarget = e.target.closest('.pill-icon');
+      const targetId = iconTarget ? iconTarget.dataset.adv : adventures[(currentAdvIdx + 1) % adventures.length].id;
+      renderAdventure(targetId);
+    });
+
+    renderAdventure('sleep');
+
+    // ---------- WIDOK, ZEN I UDOSTĘPNIANIE ----------
+    const fullViewBtn = document.getElementById('fullViewBtn');
+    const widgetViewBtn = document.getElementById('widgetViewBtn');
+
+    fullViewBtn.addEventListener('click', () => {
+      document.body.classList.remove('widget-mode');
+      fullViewBtn.classList.add('active');
+      widgetViewBtn.classList.remove('active');
+    });
+
+    widgetViewBtn.addEventListener('click', () => {
+      document.body.classList.add('widget-mode');
+      widgetViewBtn.classList.add('active');
+      fullViewBtn.classList.remove('active');
+    });
+
+    document.body.addEventListener('click', e => {
+      if (e.target === document.body || e.target.id === 'appShell') {
+        document.body.classList.toggle('zen-hidden');
+      }
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      const text = `Deszczówka (Rainbud) | Seria: ${streak} dni | Ironia: ${irony}%\n${petDialogue.textContent}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Skopiowano ironiczną kartę!');
+      } catch {
+        showToast('Nie udało się skopiować automatycznie.');
+      }
+    });
+
+    // ---------- TŁO DESZCZU CANVAS ----------
+    const canvas = document.getElementById('rainCanvas');
+    const ctx = canvas.getContext('2d');
+    let drops = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      drops = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        l: 10 + Math.random() * 14,
+        s: 4 + Math.random() * 5
+      }));
+    }
+
+    function drawRain() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (const d of drops) {
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 1.5, d.y + d.l);
+        d.y += d.s;
+        if (d.y > canvas.height) {
+          d.y = -20;
+          d.x = Math.random() * canvas.width;
+        }
+      }
+      ctx.stroke();
+      requestAnimationFrame(drawRain);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    drawRain();
+    startEnergyLoop();
+  </script>
+</body>
+</html>
