@@ -701,6 +701,328 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     input[type="file"] { display: none; }
+
+    /* Sentencje - przycisk ikona i panel losowania */
+    .quotes-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quotes-icon-btn:hover {
+      background: rgba(168, 85, 247, 0.28);
+      border-color: rgba(192, 132, 252, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .quotes-icon-btn.active {
+      background: rgba(168, 85, 247, 0.35);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+    }
+
+    .quotes-panel {
+      display: none;
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .quotes-panel.open {
+      display: flex;
+    }
+
+    .quotes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #d8b4fe;
+      font-weight: 700;
+    }
+
+    .quotes-mood-badge {
+      font-size: 11px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .quotes-cats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .quotes-cats { grid-template-columns: 1fr; }
+    }
+
+    .q-cat-btn {
+      text-align: left;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      line-height: 1.3;
+    }
+
+    .q-cat-btn:hover {
+      border-color: rgba(192, 132, 252, 0.7);
+      background: rgba(168, 85, 247, 0.18);
+    }
+
+    .q-cat-btn.active {
+      border-color: #c084fc;
+      background: rgba(168, 85, 247, 0.26);
+      color: #f3e8ff;
+    }
+
+    .q-cat-sub {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .quote-result {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px dashed rgba(192, 132, 252, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quote-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #f8fafc;
+      font-style: italic;
+    }
+
+    .quote-author {
+      font-size: 11px;
+      color: #d8b4fe;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .quote-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .q-action-btn {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #f3e8ff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .q-action-btn:hover {
+      background: rgba(168, 85, 247, 0.35);
+    }
+
+    #selfieCanvas {
+      width: 210px;
+      height: 172px;
+      position: relative;
+      z-index: 2;
+      border-radius: 14px;
+      display: none;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      background: #0b1528;
+    }
+    .mirror-badge {
+      position: relative;
+      margin-top: 6px;
+      z-index: 4;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      display: none;
+    }
+    .mirror-badge.show { display: inline-block; }
+
+    .selfie-controls {
+      display: none;
+      position: relative;
+      z-index: 4;
+      gap: 6px;
+      margin-top: 6px;
+      width: 100%;
+      justify-content: center;
+    }
+    .selfie-controls.show {
+      display: flex;
+    }
+    .selfie-ctrl-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .selfie-ctrl-btn:hover {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: #38bdf8;
+    }
+    .selfie-ctrl-btn.danger {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+    }
+    .selfie-ctrl-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #f87171;
+    }
+
+    /* Pasek z ikonkami zwierzaków przeniesiony POD zwierzaka */
+    .pet-picker-wrap {
+      width: 100%;
+      margin-top: 6px;
+      position: relative;
+      z-index: 3;
+      display: none;
+    }
+    .pet-picker-wrap.open {
+      display: block;
+    }
+    .selfie-side-controls {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      width: 100%;
+    }
+    .selfie-side-controls.show {
+      display: flex;
+    }
+    .selfie-icon-ctrl {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e2e8f0;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      padding: 0;
+    }
+    .selfie-icon-ctrl:hover {
+      background: rgba(14, 165, 233, 0.28);
+      border-color: #38bdf8;
+      transform: scale(1.08);
+    }
+    .selfie-icon-ctrl.danger {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+    }
+    .selfie-icon-ctrl.danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #f87171;
+    }
+
+    .badge.irony {
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+    .badge.irony:hover {
+      background: rgba(14, 165, 233, 0.24);
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+    .mem-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+      text-align: center;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mem-status.error {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+    }
+    .mem-status.ok {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+    .life-events-panel {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    /* Single-column layout suited for smartphone */
+    .app-grid {
+      grid-template-columns: 1fr !important;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .app-wrapper {
+      max-width: 480px !important;
+    }
   </style>
 </head>
 <body>
@@ -726,9 +1048,9 @@
     <section class="shell">
       <!-- Górny pasek statystyk i pigułki trybów -->
       <div class="status-bar collapsible">
-        <div class="badges hide-in-widget">
-          <div class="badge streak">🔥 Seria: <span id="streakCount">4</span> dni</div>
-          <div class="badge irony">😏 Ironia: <span id="ironyPct">78</span>%</div>
+        <div class="badges">
+          <button type="button" class="badge irony hide-in-widget" id="ironyBadgeBtn" title="Kliknij, aby zmienić poziom ironii co 5%">😏 Ironia: <span id="ironyPct">80</span>%</button>
+          <button class="quotes-icon-btn" id="quotesToggleBtn" title="Otwórz losowanie sentencji zależnych od stanu zwierzaka">📜 Sentencje</button>
         </div>
 
         <button class="pill-switch" id="moodPillBtn" title="Kliknij, aby przełączyć tryb nastroju">
@@ -752,20 +1074,7 @@
           <div class="pet-stage-row">
             <div class="pet-stage" id="petStage" title="Kliknij zwierzaka, aby zmienić nastrój">
               <div class="pet-glow" id="petGlow"></div>
-              <div class="pet-picker-pill" id="petPickerPill" title="Wybierz zwierzaka ikonką lub kliknij pasek, aby zmienić">
-                <span class="pet-picker-label" id="petPickerLabel">Kot</span>
-                <div class="pet-picker-icons" id="petIconsBar">
-                  <span class="pet-icon-btn active" data-pet="cat" title="Kotek">🐱</span>
-                  <span class="pet-icon-btn" data-pet="bear" title="Miś">🐻</span>
-                  <span class="pet-icon-btn" data-pet="corgi" title="Piesek Corgi">🐕</span>
-                  <span class="pet-icon-btn" data-pet="husky" title="Piesek Husky">🐺</span>
-                  <span class="pet-icon-btn" data-pet="pug" title="Piesek Mops">🐶</span>
-                  <span class="pet-icon-btn" data-pet="rabbit" title="Królik">🐰</span>
-                  <span class="pet-icon-btn" data-pet="monkey" title="Małpka">🐵</span>
-                  <span class="pet-icon-btn" data-pet="panda" title="Panda">🐼</span>
-                  <span class="pet-icon-btn" data-pet="fox" title="Lis">🦊</span>
-                </div>
-              </div>
+
               <svg id="petSvg" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
                 <!-- Okno nocne z dynamicznym widokiem reagującym na muzykę -->
                 <rect id="windowSky" x="26" y="18" width="168" height="96" rx="14" fill="#0b1528" stroke="#334155" stroke-width="4" />
@@ -937,6 +1246,10 @@
                   </g>
                 </g>
               </svg>
+              <canvas id="selfieCanvas" width="420" height="344" title="Kliknij w twarz, aby zmienić zniekształcenie!"></canvas>
+              <span class="mirror-badge" id="mirrorBadge">🪞 Duży nos</span>
+
+              <input type="file" id="selfieFileInput" accept="image/*" style="display:none;" />
 
               <!-- Linia muzyczna na żywo pod zwierzakiem (widoczna także w małym widżecie!) -->
               <div class="stage-eq-wrap">
@@ -957,11 +1270,92 @@
                 <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.45" aria-label="Głośność" />
               </div>
               <span style="font-size:14px;">🔊</span>
+              <div class="selfie-side-controls" id="selfieControls">
+                <button type="button" class="selfie-icon-ctrl" id="selfieUploadNewBtn" title="Nowe zdjęcie selfie">📷</button>
+                <button type="button" class="selfie-icon-ctrl danger" id="selfieRemoveBtn" title="Usuń selfie">🗑️</button>
+              </div>
             </div>
           </div>
 
           <div class="dialogue-box" id="petDialogue">
             „Znowu pada. Przynajmniej deszcz ma wymówkę, żeby się nie wysilać. Siadaj, posłuchamy razem.”
+          </div>
+
+          <!-- Wybór zwierzaka pod opisem (otwierany po kliknięciu dużego zwierzaka) -->
+          <div class="pet-picker-wrap" id="petPickerWrap">
+            <div class="pet-picker-pill" id="petPickerPill" title="Wybierz zwierzaka ikonką lub kliknij pasek, aby zmienić">
+              <span class="pet-picker-label" id="petPickerLabel">Kot</span>
+              <div class="pet-picker-icons" id="petIconsBar">
+                <span class="pet-icon-btn active" data-pet="cat" title="Kotek">🐱</span>
+                <span class="pet-icon-btn" data-pet="bear" title="Miś">🐻</span>
+                <span class="pet-icon-btn" data-pet="corgi" title="Piesek Corgi">🐕</span>
+                <span class="pet-icon-btn" data-pet="husky" title="Piesek Husky">🐺</span>
+                <span class="pet-icon-btn" data-pet="pug" title="Piesek Mops">🐶</span>
+                <span class="pet-icon-btn" data-pet="rabbit" title="Królik">🐰</span>
+                <span class="pet-icon-btn" data-pet="monkey" title="Małpka">🐵</span>
+                <span class="pet-icon-btn" data-pet="panda" title="Panda">🐼</span>
+                <span class="pet-icon-btn" data-pet="fox" title="Lis">🦊</span>
+                <span class="pet-icon-btn" data-pet="selfie" id="selfieIconBtn" title="Wgraj selfie – krzywe lustra!">🤳</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: Sentencje (ironiczno-pozytywne cytaty znanych autorów) -->
+          <div class="quotes-panel collapsible" id="quotesPanel">
+            <div class="quotes-header">
+              <span>📜 Sentencje</span>
+              <span class="quotes-mood-badge" id="quotesMoodBadge">Stan: ☕ Chill</span>
+            </div>
+            <div class="quotes-cats" id="quotesCats">
+              <button class="q-cat-btn active" data-qcat="motywacja">
+                1. Motywacja
+                <span class="q-cat-sub">kopniak do działania</span>
+              </button>
+              <button class="q-cat-btn" data-qcat="zaskocz">
+                2️⃣ Zaskocz mnie
+                <span class="q-cat-sub">pełna improwizacja</span>
+              </button>
+              <button class="q-cat-btn" data-qcat="wesolo">
+                3️⃣ Na wesoło
+                <span class="q-cat-sub">rada z przymrużeniem oka</span>
+              </button>
+              <button class="q-cat-btn" data-qcat="wrozba">
+                4️⃣ Wróżba z obrazka
+                <span class="q-cat-sub">co czeka Cię w najbliższych 12 mies.</span>
+              </button>
+            </div>
+            <div class="quote-result" id="quoteResult">
+              <div class="quote-text" id="quoteText">Kliknij kategorię lub „Losuj sentencję”, aby dostać ironiczno-pozytywny cytat dobrany do stanu zwierzaka.</div>
+              <div class="quote-author" id="quoteAuthor"></div>
+            </div>
+            <div class="quote-actions">
+              <button class="q-action-btn" id="drawQuoteBtn">🎲 Losuj sentencję</button>
+              <button class="q-action-btn" id="copyQuoteBtn">📋 Kopiuj</button>
+            </div>
+          </div>
+
+          <!-- Osobny kwadracik: Przygody życiowe (pod Sentencjami, pod smartfon) -->
+          <div class="life-events-panel hide-in-widget collapsible" id="lifeEventsPanel">
+            <div class="section-head">
+              <div>
+                <h2>Przygody życiowe (w każdym wieku)</h2>
+                <p>Zero poczucia winy. Tylko ironia.</p>
+              </div>
+              <button class="pill-switch full-width" id="adventurePillBtn" title="Kliknij, aby przełączyć przygodę">
+                <span class="pill-label">
+                  <span id="advCurrentIcon">📱</span>
+                  <span id="advCurrentText">Przygoda: Sen i ekran</span>
+                </span>
+                <span class="pill-icons" id="advIconsBar">
+                  <span class="pill-icon active" data-adv="sleep" title="Sen i ekran">📱</span>
+                  <span class="pill-icon" data-adv="diet" title="Odchudzanie">🥪</span>
+                  <span class="pill-icon" data-adv="memory" title="Pamięć">🧠</span>
+                  <span class="pill-icon" data-adv="water" title="Woda i ruch">💧</span>
+                </span>
+              </button>
+            </div>
+            <div class="adventure-card" id="adventureCard"></div>
+            <button class="share-btn" id="shareBtn">📋 Kopiuj ironiczną kartę (Stories / DM)</button>
           </div>
 
           <!-- Panel audio: klawisze odtwarzacza -->
@@ -998,32 +1392,7 @@
           </div>
         </div>
 
-        <!-- PRAWA KOLUMNA: Przygody życiowe -->
-        <div class="right-col hide-in-widget collapsible">
-          <div class="section-head">
-            <div>
-              <h2>Przygody życiowe (w każdym wieku)</h2>
-              <p>Zero poczucia winy. Tylko ironia.</p>
-            </div>
-            <!-- Pigułka przygód -->
-            <button class="pill-switch full-width" id="adventurePillBtn" title="Kliknij, aby przełączyć przygodę">
-              <span class="pill-label">
-                <span id="advCurrentIcon">📱</span>
-                <span id="advCurrentText">Przygoda: Sen i ekran</span>
-              </span>
-              <span class="pill-icons" id="advIconsBar">
-                <span class="pill-icon active" data-adv="sleep" title="Sen i ekran">📱</span>
-                <span class="pill-icon" data-adv="diet" title="Odchudzanie">🥪</span>
-                <span class="pill-icon" data-adv="memory" title="Pamięć">🧠</span>
-                <span class="pill-icon" data-adv="water" title="Woda i ruch">💧</span>
-              </span>
-            </button>
-          </div>
 
-          <div class="adventure-card" id="adventureCard"></div>
-
-          <button class="share-btn" id="shareBtn">📋 Kopiuj ironiczną kartę (Stories / DM)</button>
-        </div>
       </div>
     </section>
 
@@ -1132,8 +1501,7 @@
     let currentMoodIdx = 0;
     let currentSoundIdx = 0;
     let currentAdvIdx = 0;
-    let streak = 4;
-    let irony = 78;
+    let irony = 80;
     let isPlaying = false;
     let playlist = [];
     let currentTrackIdx = -1;
@@ -1167,8 +1535,16 @@
     const advCurrentIcon = document.getElementById('advCurrentIcon');
     const advCurrentText = document.getElementById('advCurrentText');
     const adventureCard = document.getElementById('adventureCard');
-    const streakCount = document.getElementById('streakCount');
-    const ironyPct = document.getElementById('ironyPct');
+        const ironyPct = document.getElementById('ironyPct');
+    const ironyBadgeBtn = document.getElementById('ironyBadgeBtn');
+    if (ironyBadgeBtn) {
+      ironyBadgeBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        irony = irony >= 100 ? 0 : irony + 5;
+        ironyPct.textContent = irony;
+        showToast(`Poziom ironii: ${irony}%`);
+      });
+    }
     const playBtn = document.getElementById('playBtn');
     const volumeSlider = document.getElementById('volumeSlider');
     const volPct = document.getElementById('volPct');
@@ -1199,26 +1575,380 @@
       { id: 'rabbit', label: 'Królik' },
       { id: 'monkey', label: 'Małpka' },
       { id: 'panda', label: 'Panda' },
-      { id: 'fox', label: 'Lis' }
+      { id: 'fox', label: 'Lis' },
+      { id: 'selfie', label: 'Selfie 🪞' }
     ];
     let currentPetIdx = 0;
     const petPickerPill = document.getElementById('petPickerPill');
     const petPickerLabel = document.getElementById('petPickerLabel');
 
+    const petSvgEl = document.getElementById('petSvg');
+    const selfieCanvas = document.getElementById('selfieCanvas');
+    const selfieCtx = selfieCanvas.getContext('2d');
+    const selfieFileInput = document.getElementById('selfieFileInput');
+    const mirrorBadge = document.getElementById('mirrorBadge');
+    const selfieControls = document.getElementById('selfieControls');
+    const selfieUploadNewBtn = document.getElementById('selfieUploadNewBtn');
+    const selfieRemoveBtn = document.getElementById('selfieRemoveBtn');
+    let selfieImg = null;
+    let selfieFaceCrop = null; // { sx, sy, sw, sh } wycentrowany obszar twarzy
+    let currentDistortIdx = 0;
+
+    const funhouseEffects = [
+      { id: 'big_nose', name: '👃 Duży nos', line: '„Kichnięcie z takim nosem może wywołać lokalny niż atmosferyczny.”' },
+      { id: 'big_head', name: '🎈 Duża głowa', line: '„Mózg właśnie osiągnął rozmiar planety. Pomysłów też pewnie dwa razy więcej.”' },
+      { id: 'big_eyes', name: '👀 Duże oczy', line: '„Wyglądasz, jakbyś właśnie przeczytał drobny druczek w regulaminie.”' },
+      { id: 'wide_smile', name: '😁 Szeroki uśmiech', line: '„Uśmiech tak szeroki, że aż sąsiedzi za ścianą mrużą oczy.”' },
+      { id: 'alien', name: '👽 Kosmita (wąska broda)', line: '„Pierwszy kontakt z obcą cywilizacją zaliczony. Pozdrów Marsa!”' },
+      { id: 'swirl', name: '🌀 Wir wesołego miasteczka', line: '„Po trzech rundkach na karuzeli rzeczywistość wygląda dokładnie tak.”' },
+      { id: 'wave', name: '🌊 Fala lustrzana', line: '„Krzywe lustro z wesołego miasteczka działa pełną parą!”' },
+      { id: 'tiny_head', name: '🤏 Mini-głowa / wielkie policzki', line: '„Idealny profil na dowód osobisty… w alternatywnej rzeczywistości.”' }
+    ];
+
+    async function detectAndCenterFace(img) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const canvasAspect = selfieCanvas.width / selfieCanvas.height;
+
+      // Helper: ocena ostrości/wyrazistości twarzy (wariancja gradientu jasności + rozmiar)
+      function scoreFaceSharpness(imgEl, box) {
+        const sampleW = 64, sampleH = 64;
+        const c = document.createElement('canvas');
+        c.width = sampleW;
+        c.height = sampleH;
+        const cctx = c.getContext('2d');
+        const sx = Math.max(0, box.x);
+        const sy = Math.max(0, box.y);
+        const sw = Math.max(1, Math.min(iw - sx, box.width));
+        const sh = Math.max(1, Math.min(ih - sy, box.height));
+        cctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, sampleW, sampleH);
+        const d = cctx.getImageData(0, 0, sampleW, sampleH).data;
+        let gradSum = 0;
+        for (let y = 1; y < sampleH - 1; y++) {
+          for (let x = 1; x < sampleW - 1; x++) {
+            const i = (y * sampleW + x) * 4;
+            const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const rI = i + 4;
+            const bI = i + sampleW * 4;
+            const lr = 0.299 * d[rI] + 0.587 * d[rI + 1] + 0.114 * d[rI + 2];
+            const lb = 0.299 * d[bI] + 0.587 * d[bI + 1] + 0.114 * d[bI + 2];
+            gradSum += Math.abs(l - lr) + Math.abs(l - lb);
+          }
+        }
+        const sharpness = gradSum / (sampleW * sampleH);
+        const areaFactor = Math.sqrt((box.width * box.height) / (iw * ih));
+        return sharpness * (0.65 + areaFactor * 1.35);
+      }
+
+      // 1) Próba użycia natywnego FaceDetector API (Chrome/Edge) – wybiera najbardziej wyraźną twarz
+      if ('FaceDetector' in window) {
+        try {
+          const detector = new window.FaceDetector({ fastMode: false, maxDetectedFaces: 10 });
+          const faces = await detector.detect(img);
+          if (faces && faces.length > 0) {
+            let bestFace = faces[0];
+            if (faces.length > 1) {
+              let bestScore = -1;
+              for (const f of faces) {
+                const sc = scoreFaceSharpness(img, f.boundingBox);
+                if (sc > bestScore) {
+                  bestScore = sc;
+                  bestFace = f;
+                }
+              }
+            }
+            const box = bestFace.boundingBox;
+            const cx = box.x + box.width * 0.5;
+            const cy = box.y + box.height * 0.48;
+            // Margines wokół twarzy, aby nie uciąć głowy/uszu
+            let sh = box.height * 1.95;
+            let sw = sh * canvasAspect;
+            if (sw < box.width * 1.6) {
+              sw = box.width * 1.6;
+              sh = sw / canvasAspect;
+            }
+            sw = Math.min(sw, iw);
+            sh = Math.min(sh, ih);
+            const sx = Math.max(0, Math.min(iw - sw, cx - sw / 2));
+            const sy = Math.max(0, Math.min(ih - sh, cy - sh / 2));
+            return { sx, sy, sw, sh, found: true };
+          }
+        } catch (_) {
+          // Przejdź do detekcji heurystycznej
+        }
+      }
+
+      // 2) Heurystyka lokalna (detekcja tonów skóry w zmniejszonej kopii zdjęcia)
+      const tmp = document.createElement('canvas');
+      const maxDim = 160;
+      const scale = Math.min(1, maxDim / Math.max(iw, ih));
+      const tw = Math.max(1, Math.round(iw * scale));
+      const th = Math.max(1, Math.round(ih * scale));
+      tmp.width = tw;
+      tmp.height = th;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(img, 0, 0, tw, th);
+      const data = tctx.getImageData(0, 0, tw, th).data;
+
+      let minX = tw, maxX = 0, minY = th, maxY = 0;
+      let sumX = 0, sumY = 0, count = 0;
+      for (let y = 0; y < th; y++) {
+        for (let x = 0; x < tw; x++) {
+          const i = (y * tw + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          // Prosty filtr YCbCr dla odcieni skóry
+          const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+          const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+          if (cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173 && r > 60 && g > 40 && b > 20) {
+            sumX += x;
+            sumY += y;
+            count++;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (count > tw * th * 0.025) {
+        const cx = (sumX / count) / scale;
+        const cy = (sumY / count) / scale;
+        const faceW = Math.max(iw * 0.28, (maxX - minX) / scale);
+        const faceH = Math.max(ih * 0.28, (maxY - minY) / scale);
+        let sh = Math.min(ih, Math.max(faceH * 1.45, (faceW * 1.45) / canvasAspect));
+        let sw = Math.min(iw, sh * canvasAspect);
+        sh = Math.min(ih, sw / canvasAspect);
+        const sx = Math.max(0, Math.min(iw - sw, cx - sw / 2));
+        const sy = Math.max(0, Math.min(ih - sh, cy - sh * 0.48));
+        return { sx, sy, sw, sh, found: true };
+      }
+
+      // 3) Fallback: wyśrodkowane kadrowanie z lekkim przesunięciem w górę (portret)
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+      const imgAspect = iw / ih;
+      if (imgAspect > canvasAspect) {
+        sw = ih * canvasAspect;
+        sx = (iw - sw) / 2;
+      } else {
+        sh = iw / canvasAspect;
+        sy = Math.max(0, (ih - sh) * 0.25);
+      }
+      return { sx, sy, sw, sh, found: false };
+    }
+
+    function renderDistortedSelfie() {
+      if (!selfieImg) return;
+      const w = selfieCanvas.width;
+      const h = selfieCanvas.height;
+
+      const srcCanvas = document.createElement('canvas');
+      srcCanvas.width = w;
+      srcCanvas.height = h;
+      const sctx = srcCanvas.getContext('2d');
+
+      const crop = selfieFaceCrop || { sx: 0, sy: 0, sw: selfieImg.width, sh: selfieImg.height };
+      sctx.drawImage(selfieImg, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, w, h);
+
+      const srcData = sctx.getImageData(0, 0, w, h);
+      const dstData = selfieCtx.createImageData(w, h);
+      const sd = srcData.data;
+      const dd = dstData.data;
+
+      const eff = funhouseEffects[currentDistortIdx].id;
+      const cx = w * 0.5;
+      const cy = h * 0.48;
+      const maxR = Math.min(w, h) * 0.55;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          let u = x;
+          let v = y;
+
+          if (eff === 'big_nose') {
+            const dx = x - cx;
+            const dy = y - (h * 0.52);
+            const r = Math.hypot(dx, dy);
+            const rad = maxR * 0.62;
+            if (r < rad) {
+              const t = 1 - r / rad;
+              const factor = 1 - 0.58 * t * t;
+              u = cx + dx * factor;
+              v = (h * 0.52) + dy * factor;
+            }
+          } else if (eff === 'big_head') {
+            const dx = x - cx;
+            const dy = y - (h * 0.40);
+            const r = Math.hypot(dx, dy);
+            const rad = maxR * 0.95;
+            if (r < rad) {
+              const t = Math.sin((r / rad) * (Math.PI / 2));
+              const factor = 0.52 + 0.48 * t;
+              u = cx + dx * factor;
+              v = (h * 0.40) + dy * factor;
+            }
+          } else if (eff === 'big_eyes') {
+            const eyes = [
+              { ex: w * 0.36, ey: h * 0.40 },
+              { ex: w * 0.64, ey: h * 0.40 }
+            ];
+            const rad = Math.min(w, h) * 0.24;
+            for (const eye of eyes) {
+              const dx = u - eye.ex;
+              const dy = v - eye.ey;
+              const r = Math.hypot(dx, dy);
+              if (r < rad) {
+                const t = 1 - r / rad;
+                const factor = 1 - 0.56 * t * t;
+                u = eye.ex + dx * factor;
+                v = eye.ey + dy * factor;
+              }
+            }
+          } else if (eff === 'wide_smile') {
+            const dx = x - cx;
+            const dy = y - (h * 0.68);
+            const rx = w * 0.42;
+            const ry = h * 0.24;
+            const nr = Math.hypot(dx / rx, dy / ry);
+            if (nr < 1) {
+              const t = 1 - nr * nr;
+              u = cx + dx * (1 - 0.45 * t);
+              v = (h * 0.68) + dy * (1 - 0.20 * t);
+            }
+          } else if (eff === 'alien') {
+            const dy = y - cy;
+            const ny = (y / h);
+            const spread = ny < 0.5 ? (0.65 + 0.35 * (ny / 0.5)) : (1.0 + 1.15 * ((ny - 0.5) / 0.5));
+            u = cx + (x - cx) * spread;
+            v = cy + dy * 0.92;
+          } else if (eff === 'swirl') {
+            const dx = x - cx;
+            const dy = y - cy;
+            const r = Math.hypot(dx, dy);
+            const rad = maxR * 0.98;
+            if (r < rad) {
+              const pct = (rad - r) / rad;
+              const theta = pct * pct * 2.1;
+              const s = Math.sin(theta);
+              const c = Math.cos(theta);
+              u = cx + (dx * c - dy * s);
+              v = cy + (dx * s + dy * c);
+            }
+          } else if (eff === 'wave') {
+            u = x + Math.sin(y * 0.055) * 18;
+            v = y + Math.cos(x * 0.04) * 8;
+          } else if (eff === 'tiny_head') {
+            const dx = x - cx;
+            const dy = y - (h * 0.38);
+            const r = Math.hypot(dx, dy);
+            const rad = maxR * 0.85;
+            if (r < rad) {
+              const t = 1 - r / rad;
+              const factor = 1 + 0.72 * t * t;
+              u = cx + dx * factor;
+              v = (h * 0.38) + dy * factor;
+            }
+          }
+
+          const su = Math.max(0, Math.min(w - 1, Math.round(u)));
+          const sv = Math.max(0, Math.min(h - 1, Math.round(v)));
+          const si = (sv * w + su) * 4;
+          const di = (y * w + x) * 4;
+          dd[di] = sd[si];
+          dd[di + 1] = sd[si + 1];
+          dd[di + 2] = sd[si + 2];
+          dd[di + 3] = 255;
+        }
+      }
+      selfieCtx.putImageData(dstData, 0, 0);
+      const effObj = funhouseEffects[currentDistortIdx];
+      mirrorBadge.textContent = effObj.name;
+      mirrorBadge.classList.add('show');
+      petDialogue.textContent = effObj.line;
+    }
+
+    function nextRandomDistortion(avoidSame = true) {
+      if (funhouseEffects.length <= 1) return;
+      let next = Math.floor(Math.random() * funhouseEffects.length);
+      if (avoidSame && next === currentDistortIdx) {
+        next = (next + 1) % funhouseEffects.length;
+      }
+      currentDistortIdx = next;
+      renderDistortedSelfie();
+    }
+
     function setPet(petId) {
       const idx = pets.findIndex(p => p.id === petId);
       if (idx === -1) return;
+      if (petId === 'selfie' && !selfieImg) {
+        selfieFileInput.click();
+        return;
+      }
       currentPetIdx = idx;
       const p = pets[idx];
       petPickerLabel.textContent = p.label;
-      pets.forEach(item => {
-        const g = document.getElementById('pet-' + item.id);
-        if (g) g.style.display = item.id === p.id ? 'inline' : 'none';
-      });
+      if (petId === 'selfie') {
+        petSvgEl.style.display = 'none';
+        selfieCanvas.style.display = 'block';
+        mirrorBadge.classList.add('show');
+        selfieControls.classList.add('show');
+        renderDistortedSelfie();
+      } else {
+        petSvgEl.style.display = 'block';
+        selfieCanvas.style.display = 'none';
+        mirrorBadge.classList.remove('show');
+        selfieControls.classList.remove('show');
+        pets.forEach(item => {
+          const g = document.getElementById('pet-' + item.id);
+          if (g) g.style.display = item.id === p.id ? 'inline' : 'none';
+        });
+      }
       document.querySelectorAll('#petIconsBar .pet-icon-btn').forEach(el => {
         el.classList.toggle('active', el.dataset.pet === p.id);
       });
     }
+
+    selfieFileInput.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = async () => {
+          selfieImg = img;
+          selfieFaceCrop = await detectAndCenterFace(img);
+          currentDistortIdx = Math.floor(Math.random() * funhouseEffects.length);
+          setPet('selfie');
+          const msg = selfieFaceCrop.found
+            ? 'Wykryto i wyśrodkowano twarz! Kliknij w twarz, aby zmienić efekt.'
+            : 'Wyśrodkowano zdjęcie! Kliknij w twarz, aby zmienić efekt.';
+          showToast(msg);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    selfieUploadNewBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      selfieFileInput.value = '';
+      selfieFileInput.click();
+    });
+
+    selfieRemoveBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      selfieImg = null;
+      selfieFaceCrop = null;
+      selfieFileInput.value = '';
+      selfieCtx.clearRect(0, 0, selfieCanvas.width, selfieCanvas.height);
+      setPet('cat');
+      showToast('Usunięto selfie. Wróciłeś do kotka!');
+    });
+
+    selfieCanvas.addEventListener('click', e => {
+      e.stopPropagation();
+      nextRandomDistortion(true);
+    });
 
     petPickerPill.addEventListener('click', e => {
       e.stopPropagation();
@@ -1250,6 +1980,7 @@
       });
 
       petDialogue.textContent = customText || m.line;
+      if (typeof updateQuotesMoodBadge === 'function') updateQuotesMoodBadge();
     }
 
     moodPillBtn.addEventListener('click', e => {
@@ -1261,7 +1992,9 @@
       }
     });
 
+    const petPickerWrap = document.getElementById('petPickerWrap');
     document.getElementById('petStage').addEventListener('click', () => {
+      petPickerWrap.classList.toggle('open');
       setMood(moods[(currentMoodIdx + 1) % moods.length].id);
     });
 
@@ -1553,6 +2286,7 @@
             <button class="mem-tile" data-idx="2">☕</button>
             <button class="mem-tile" data-idx="3">💧</button>
           </div>
+          <div class="mem-status" id="memStatus">Kliknij „Start sekwencji” i zapamiętaj kolejność.</div>
           <div class="adv-actions">
             <button class="adv-btn good" id="startMemBtn">Start sekwencji</button>
           </div>
@@ -1572,16 +2306,14 @@
       `;
 
       document.getElementById('advGoodBtn').addEventListener('click', () => {
-        streak += 1;
-        irony = Math.max(40, irony - 3);
-        streakCount.textContent = streak;
+        irony = Math.max(0, irony - 5);
         ironyPct.textContent = irony;
         setMood(a.goodMood, a.goodLine);
-        showToast('+1 dzień serii! Zwierzak jest w szoku.');
+        showToast('Dobra decyzja! Ironia -5%.');
       });
 
       document.getElementById('advBadBtn').addEventListener('click', () => {
-        irony = Math.min(100, irony + 6);
+        irony = Math.min(100, irony + 5);
         ironyPct.textContent = irony;
         setMood(a.badMood, a.badLine);
         showToast('Poziom ironii wzrósł.');
@@ -1591,6 +2323,13 @@
     function setupMemoryGame() {
       const tiles = Array.from(adventureCard.querySelectorAll('.mem-tile'));
       const startBtn = document.getElementById('startMemBtn');
+      const memStatus = document.getElementById('memStatus');
+      const failMsgs = [
+        'Nie tędy droga! Spróbuj jeszcze raz, zanim mózg wyjdzie po kawę.',
+        'Pudło! Nawet złota rybka właśnie przewróciła oczami.',
+        'Blisko… no dobra, wcale nie blisko. Spróbuj ponownie!',
+        'To nie była ta kolejność. Spokojnie, jeszcze masz kilka neuronów w zapasie.'
+      ];
 
       function flash(idx) {
         return new Promise(res => {
@@ -1606,8 +2345,11 @@
         memSequence = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
         memUser = [];
         startBtn.disabled = true;
+        memStatus.className = 'mem-status';
+        memStatus.textContent = 'Patrz uważnie na mrugnięcia…';
         for (const i of memSequence) await flash(i);
         startBtn.disabled = false;
+        memStatus.textContent = 'Twoja kolej! Powtórz kolejność.';
         setMood('chill', '„Twoja kolej. Nie klikaj losowo jak z warunkami regulaminu.”');
       });
 
@@ -1622,13 +2364,17 @@
             memSequence = [];
             irony = Math.min(100, irony + 5);
             ironyPct.textContent = irony;
-            setMood('sarcasm', '„Brawo, pamięć złotej rybki potwierdzona. Spróbuj jeszcze raz.”');
+            const msg = failMsgs[Math.floor(Math.random() * failMsgs.length)];
+            memStatus.className = 'mem-status error';
+            memStatus.textContent = msg;
+            setMood('sarcasm', `„${msg}”`);
+            showToast('Nie tędy droga! Spróbuj jeszcze raz.');
             return;
           }
           if (memUser.length === memSequence.length) {
             memSequence = [];
-            streak += 1;
-            streakCount.textContent = streak;
+            memStatus.className = 'mem-status ok';
+            memStatus.textContent = 'Brawo! Wszystkie 4 dobrze. Mózg jeszcze oddycha!';
             setMood('proud', '„Wszystkie 4 dobrze! Mózg jeszcze oddycha. Szacunek.”');
             showToast('Sekwencja zaliczona!');
           }
@@ -1667,7 +2413,7 @@
     });
 
     document.getElementById('shareBtn').addEventListener('click', async () => {
-      const text = `Deszczówka (Rainbud) | Seria: ${streak} dni | Ironia: ${irony}%\n${petDialogue.textContent}`;
+      const text = `Deszczówka (Rainbud) | Ironia: ${irony}%\n${petDialogue.textContent}`;
       try {
         await navigator.clipboard.writeText(text);
         showToast('Skopiowano ironiczną kartę!');
@@ -1709,6 +2455,143 @@
       ctx.stroke();
       requestAnimationFrame(drawRain);
     }
+
+
+    // ---------- SENTENCJE (ironiczno-pozytywne cytaty znanych autorów, zależne od stanu zwierzaka) ----------
+    const quotesDB = {
+      motywacja: {
+        chill: [
+          { text: "„Lepiej bez celu iść naprzód niż bez celu stać w miejscu, a z pewnością o niebo lepiej niż bez celu się cofać.”", author: "Andrzej Sapkowski, „Wieża jaskółki”" },
+          { text: "„Jutro jest zawsze czyste, nieskalane żadnym błędem.”", author: "Lucy Maud Montgomery, „Ania z Zielonych Szczytów”" }
+        ],
+        sarcasm: [
+          { text: "„Kiedy łamiesz zasady, łam je mocno i na dobre.”", author: "Terry Pratchett, „Trzy wiedźmy”" },
+          { text: "„Nic tak nie irytuje ludzi, którzy chcą ci obrzydzić życie, jak to, że zachowujesz się, jak gdybyś tego nie zauważał.”", author: "Ken Kesey, „Lot nad kukułczym gniazdem”" }
+        ],
+        proud: [
+          { text: "„Sukces jest zdolnością do przejścia od jednej porażki do drugiej bez utraty entuzjazmu.”", author: "Winston Churchill" },
+          { text: "„Lepiej zaliczać się do niektórych, niż do wszystkich.”", author: "Andrzej Sapkowski, „Krew elfów”" }
+        ],
+        sleepy: [
+          { text: "„Aby przebyć tysiąc mil, trzeba zrobić pierwszy krok.”", author: "Bruce Lee" },
+          { text: "„Tak długo, jak jesteśmy ludźmi, będziemy się mylić.”", author: "Haruki Murakami" }
+        ]
+      },
+      zaskocz: {
+        chill: [
+          { text: "„To, że milczę, nie znaczy, że nie mam nic do powiedzenia.”", author: "Jonathan Carroll, „Szklana zupa”" },
+          { text: "„Czytanie książek to najpiękniejsza zabawa, jaką sobie ludzkość wymyśliła.”", author: "Wisława Szymborska" }
+        ],
+        sarcasm: [
+          { text: "„Ludzie znają dziś cenę wszystkiego, nie znając wartości niczego.”", author: "Oscar Wilde, „Portret Doriana Graya”" },
+          { text: "„Najwyższa ironia życia polega na tym, że mało kto wychodzi z niego żywy.”", author: "Robert A. Heinlein" }
+        ],
+        proud: [
+          { text: "„Prawdziwie żyć to najrzadsza rzecz na świecie. Większość ludzi istnieje, to wszystko.”", author: "Oscar Wilde" },
+          { text: "„Pokochanie samego siebie to początek pięknego romansu na całe życie.”", author: "Oscar Wilde" }
+        ],
+        sleepy: [
+          { text: "„Kłopot z życiem polega na tym, że nie ma się okazji go przećwiczyć i od razu robi się to na poważnie.”", author: "Terry Pratchett" },
+          { text: "„Książki są lustrem: widzisz w nich tylko to, co już masz w sobie.”", author: "Carlos Ruiz Zafón, „Cień wiatru”" }
+        ]
+      },
+      wesolo: {
+        chill: [
+          { text: "„Wiedza polega na tym, że mamy świadomość, iż pomidor to owoc. Mądrość polega na tym, że nie dodajemy go do sałatki owocowej.”", author: "Miles Kington" },
+          { text: "„Koty mają sposoby, by być tu od zawsze, nawet jeśli dopiero co się pojawiły. Zachowują się tak, jakby ludzki świat był tym, w którym akurat przypadkiem się zatrzymały.”", author: "Terry Pratchett, „Kot w stanie czystym”" }
+        ],
+        sarcasm: [
+          { text: "„Lepiej jest nie odzywać się wcale i wydawać się głupim, niż odezwać się i rozwiać wszelkie wątpliwości.”", author: "Mark Twain" },
+          { text: "„Miał otwarty umysł – niestety tak szeroko, że wszystko z niego wylatywało.”", author: "Stanisław Jerzy Lec" }
+        ],
+        proud: [
+          { text: "„Jeśli kradniesz od jednego autora, to plagiat. Jeśli kradniesz od wielu, to są badania.”", author: "Wilson Mizner" },
+          { text: "„Wiadomym jest mi, że masz lat blisko czterdzieści, wyglądasz na blisko trzydzieści, wyobrażasz sobie, że masz nieco ponad dwadzieścia, a postępujesz tak, jakbyś miał niecałe dziesięć.”", author: "Andrzej Sapkowski" }
+        ],
+        sleepy: [
+          { text: "„Niektóre zachody słońca są tak różowe, że trudno o większe bezguście.”", author: "Terry Pratchett" },
+          { text: "„Ludzi można z grubsza podzielić na dwie kategorie: miłośników kotów i osoby poszkodowane przez los.”", author: "Oscar Wilde" }
+        ]
+      },
+      wrozba: {
+        chill: [
+          { text: "W najbliższych 12 miesiącach czeka Cię pudełko niespodzianek: „Życie jest jak pudełko czekoladek – nigdy nie wiesz, co ci się trafi.”", author: "Winston Groom, „Forrest Gump”" },
+          { text: "Twój rok pod znakiem świeżego startu: „Żaden dzień się nie powtórzy, nie ma dwóch podobnych nocy.”", author: "Wisława Szymborska, „Nic dwa razy”" }
+        ],
+        sarcasm: [
+          { text: "Przepowiednia na 12 miesięcy: „Życie nie jest sprawiedliwe i być może to dobra wiadomość dla większości z nas.”", author: "Oscar Wilde" },
+          { text: "Wróżba ostrzegawcza: „Ludzie mają wrodzony talent do wybierania właśnie tego, co dla nich najgorsze.” (Ale tym razem wybierz lepiej!)", author: "J.K. Rowling, „Harry Potter i Kamień Filozoficzny”" }
+        ],
+        proud: [
+          { text: "Twój nadchodzący rok: „Pędząc tak ciągle do przodu, pamiętajmy: Ziemia jest okrągła.”", author: "Andrzej Majewski" },
+          { text: "Wróżba z obrazka na 12 miesięcy: „Na najważniejszych skrzyżowaniach życiowych nie stoją żadne drogowskazy.” (Zaufaj intuicji!)", author: "Charlie Chaplin" }
+        ],
+        sleepy: [
+          { text: "Przepowiednia w trybie slow: „Codziennie patrz na świat, jakbyś oglądał go po raz pierwszy.”", author: "Éric-Emmanuel Schmitt, „Oskar i pani Róża”" },
+          { text: "Na najbliższe 12 miesięcy: „Umysł powinien być otwarty, ale nie aż tak, żeby wypadały z niego najważniejsze rzeczy.”", author: "Carl Sagan" }
+        ]
+      }
+    };
+
+    const quotesToggleBtn = document.getElementById('quotesToggleBtn');
+    const quotesPanel = document.getElementById('quotesPanel');
+    const quotesMoodBadge = document.getElementById('quotesMoodBadge');
+    const quoteTextEl = document.getElementById('quoteText');
+    const quoteAuthorEl = document.getElementById('quoteAuthor');
+    const drawQuoteBtn = document.getElementById('drawQuoteBtn');
+    const copyQuoteBtn = document.getElementById('copyQuoteBtn');
+    let currentQuoteCat = 'motywacja';
+
+    function updateQuotesMoodBadge() {
+      const m = moods[currentMoodIdx];
+      quotesMoodBadge.textContent = `Stan: ${m.icon} ${m.label.replace('Tryb: ', '')}`;
+    }
+
+    function drawQuote(cat = currentQuoteCat) {
+      currentQuoteCat = cat;
+      updateQuotesMoodBadge();
+      const moodId = moods[currentMoodIdx].id;
+      const pool = (quotesDB[cat] && quotesDB[cat][moodId]) ? quotesDB[cat][moodId] : quotesDB.zaskocz.chill;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      quoteTextEl.textContent = pick.text;
+      quoteAuthorEl.textContent = `— ${pick.author}`;
+      petDialogue.textContent = `${pick.text} (${pick.author})`;
+    }
+
+    quotesToggleBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = quotesPanel.classList.toggle('open');
+      quotesToggleBtn.classList.toggle('active', isOpen);
+      if (isOpen) {
+        updateQuotesMoodBadge();
+        drawQuote(currentQuoteCat);
+      }
+    });
+
+    document.querySelectorAll('#quotesCats .q-cat-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        document.querySelectorAll('#quotesCats .q-cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        drawQuote(btn.dataset.qcat);
+      });
+    });
+
+    drawQuoteBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      drawQuote(currentQuoteCat);
+    });
+
+    copyQuoteBtn.addEventListener('click', async e => {
+      e.stopPropagation();
+      const txt = `${quoteTextEl.textContent} ${quoteAuthorEl.textContent}`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Skopiowano sentencję!');
+      } catch {
+        showToast('Nie udało się skopiować.');
+      }
+    });
 
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
